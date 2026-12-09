@@ -1,0 +1,813 @@
+/* IE-PHOTO Uploader PWA (iPadOS, mobile & web) — matches desktop app palette */
+#body-public > footer.guest-box {
+  display: none !important;
+}
+
+#content.app-iephoto_watermark {
+  display: block !important;
+  width: 100% !important;
+  height: calc(100vh - 50px) !important;
+  height: calc(100dvh - 50px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: #fcf8f5 !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fullscreen native app look when added to iPad Home Screen */
+@media (display-mode: standalone) {
+  #header {
+    display: none !important;
+  }
+  #content.app-iephoto_watermark {
+    top: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+  }
+}
+
+#iephoto-pwa {
+  --iepu-bg: #fcf8f5;
+  --iepu-card: #ffffff;
+  --iepu-line: #eadfd9;
+  --iepu-soft: #f4ece8;
+  --iepu-ink: #2d2937;
+  --iepu-muted: #6f6880;
+  --iepu-pink: #c93a62;
+  --iepu-pink-hover: #b32f55;
+  --iepu-pink-pale: #fff0f4;
+  --iepu-pink-off: #e6c3cd;
+  --iepu-peach: #ffcfa8;
+  --iepu-mint: #c9ecdc;
+  --iepu-mint-ink: #1f6b4a;
+  --iepu-err-bg: #fde7ec;
+
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 8% 0%, rgba(255, 207, 168, 0.25), transparent 30%),
+              radial-gradient(circle at 92% 6%, rgba(201, 58, 98, 0.10), transparent 28%),
+              var(--iepu-bg);
+  color: var(--iepu-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Thonburi", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+  padding: calc(16px + env(safe-area-inset-top, 0px))
+           calc(20px + env(safe-area-inset-right, 0px))
+           calc(28px + env(safe-area-inset-bottom, 0px))
+           calc(20px + env(safe-area-inset-left, 0px));
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#iephoto-pwa *,
+#iephoto-pwa *::before,
+#iephoto-pwa *::after {
+  box-sizing: border-box;
+}
+
+#iephoto-pwa [hidden] {
+  display: none !important;
+}
+
+.iepu-shell {
+  width: min(1360px, 100%);
+  margin: 0 auto;
+}
+
+/* --- Top header --- */
+.iepu-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.iepu-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.iepu-brand img {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  box-shadow: 0 6px 16px rgba(45, 41, 55, 0.16);
+  flex: 0 0 auto;
+}
+
+.iepu-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.iepu-brand h1 {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  color: var(--iepu-ink) !important;
+}
+
+.iepu-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--iepu-pink-pale);
+  border: 1px solid rgba(201, 58, 98, 0.25);
+  color: var(--iepu-pink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.iepu-brand p {
+  margin: 3px 0 0;
+  color: var(--iepu-muted);
+  font-size: 13px;
+}
+
+.iepu-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iepu-lane {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--iepu-soft);
+  border: 1px solid var(--iepu-line);
+  color: var(--iepu-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.iepu-lane.is-fast {
+  background: var(--iepu-mint);
+  border-color: rgba(31, 107, 74, 0.22);
+  color: var(--iepu-mint-ink);
+}
+
+.iepu-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--iepu-card);
+  border: 1px solid var(--iepu-line);
+  color: var(--iepu-ink) !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+
+.iepu-nav-link:hover {
+  border-color: var(--iepu-pink);
+  color: var(--iepu-pink) !important;
+}
+
+/* --- Add to Home Screen iPad tip --- */
+.iepu-a2hs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #fff5eb, #fff0f4);
+  border: 1px solid var(--iepu-peach);
+  font-size: 13.5px;
+}
+
+.iepu-a2hs-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.iepu-a2hs kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--iepu-line);
+  font-weight: 700;
+}
+
+/* --- Main 2-column studio grid (side-by-side on iPad landscape, stacked on portrait) --- */
+.iepu-grid {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.iepu-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.iepu-card {
+  background: var(--iepu-card);
+  border: 1px solid var(--iepu-line);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 10px 28px rgba(45, 41, 55, 0.05);
+}
+
+.iepu-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.iepu-step {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--iepu-pink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.iepu-card-head h2 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: var(--iepu-ink) !important;
+}
+
+.iepu-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Form fields (16px font prevents iPadOS Safari auto-zoom on tap) --- */
+.iepu-label {
+  display: block;
+  margin: 10px 0 6px;
+  color: var(--iepu-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.iepu-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.iepu-input,
+.iepu-select {
+  width: 100%;
+  min-height: 44px !important;
+  height: 44px;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--iepu-line) !important;
+  background: var(--iepu-soft) !important;
+  color: var(--iepu-ink) !important;
+  font-size: 16px !important;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.iepu-input:focus,
+.iepu-select:focus {
+  border-color: var(--iepu-pink) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(201, 58, 98, 0.14) !important;
+}
+
+.iepu-select:disabled {
+  opacity: 0.65;
+}
+
+/* --- Quick photographer name chips --- */
+.iepu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.iepu-chip {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--iepu-line);
+  background: var(--iepu-card);
+  color: var(--iepu-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iepu-chip:hover {
+  border-color: var(--iepu-pink);
+  background: var(--iepu-pink-pale);
+}
+
+.iepu-chip.is-active {
+  border-color: var(--iepu-pink);
+  background: var(--iepu-pink);
+  color: #fff;
+}
+
+/* --- Buttons --- */
+.iepu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.08s;
+  white-space: nowrap;
+}
+
+.iepu-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.iepu-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.iepu-btn-soft {
+  background: var(--iepu-soft);
+  border-color: var(--iepu-line);
+  color: var(--iepu-ink);
+}
+
+.iepu-btn-soft:hover:not(:disabled) {
+  background: var(--iepu-peach);
+}
+
+.iepu-btn-outline {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--iepu-card);
+  border: 2px solid var(--iepu-pink);
+  color: var(--iepu-pink);
+}
+
+.iepu-btn-outline:hover:not(:disabled) {
+  background: var(--iepu-pink-pale);
+}
+
+.iepu-ghost-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--iepu-line);
+  background: var(--iepu-soft);
+  color: var(--iepu-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iepu-ghost-btn.is-danger {
+  color: var(--iepu-pink);
+}
+
+/* --- Connection status pill --- */
+.iepu-conn {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.iepu-conn.is-idle {
+  background: var(--iepu-soft);
+  color: var(--iepu-muted);
+}
+
+.iepu-conn.is-busy {
+  background: var(--iepu-soft);
+  color: var(--iepu-ink);
+}
+
+.iepu-conn.is-ok {
+  background: var(--iepu-mint);
+  color: var(--iepu-mint-ink);
+}
+
+.iepu-conn.is-error {
+  background: var(--iepu-err-bg);
+  color: var(--iepu-pink);
+}
+
+.iepu-hint {
+  margin: 6px 0 0;
+  color: var(--iepu-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* --- Watermark 3x3 position grid & opacity slider --- */
+.iepu-wm-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 6px;
+}
+
+.iepu-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 36px);
+  gap: 5px;
+  padding: 6px;
+  border-radius: 13px;
+  background: var(--iepu-soft);
+  border: 1px solid var(--iepu-line);
+  width: max-content;
+}
+
+.iepu-pos-cell {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border-radius: 8px;
+  border: 1px solid var(--iepu-line);
+  background: var(--iepu-card);
+  cursor: pointer;
+}
+
+.iepu-pos-cell:hover {
+  background: var(--iepu-peach);
+}
+
+.iepu-pos-cell > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(111, 104, 128, 0.35);
+}
+
+.iepu-pos-cell.is-active {
+  background: var(--iepu-pink);
+  border-color: var(--iepu-pink);
+}
+
+.iepu-pos-cell.is-active > span {
+  width: 11px;
+  height: 11px;
+  background: #fff;
+}
+
+.iepu-pos-caption {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--iepu-muted);
+}
+
+.iepu-opacity-box {
+  min-width: 0;
+}
+
+.iepu-opacity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.iepu-slider {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0;
+  accent-color: var(--iepu-pink);
+  cursor: pointer;
+}
+
+/* --- Right workspace: Dropzone, Live Watermark Stage, Progress & Retry --- */
+.iepu-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 620px;
+}
+
+.iepu-dropzone {
+  padding: 16px;
+  border-radius: 15px;
+  background: var(--iepu-pink-pale);
+  border: 2px dashed var(--iepu-peach);
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.iepu-dropzone.is-dragover {
+  border-color: var(--iepu-pink);
+  background: #ffe3ec;
+}
+
+.iepu-drop-info strong {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--iepu-ink);
+}
+
+.iepu-drop-info span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--iepu-muted);
+}
+
+.iepu-pick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.iepu-btn-pick {
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-height: 48px;
+  background: var(--iepu-card);
+  border: 1.5px solid var(--iepu-pink);
+  color: var(--iepu-pink);
+  box-shadow: 0 4px 12px rgba(201, 58, 98, 0.08);
+}
+
+.iepu-btn-pick:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--iepu-pink-hover);
+}
+
+.iepu-btn-folder {
+  border-color: #c88d65;
+  color: #6b3f21;
+}
+
+/* --- Live preview stage --- */
+.iepu-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 290px;
+  margin: 14px 0;
+  border-radius: 15px;
+  background: var(--iepu-soft);
+  border: 1px solid var(--iepu-line);
+  overflow: hidden;
+}
+
+.iepu-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--iepu-line);
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--iepu-ink);
+}
+
+.iepu-stage-bar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iepu-nav-photo {
+  width: 38px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--iepu-line);
+  background: var(--iepu-card);
+  color: var(--iepu-ink);
+  font-size: 14px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.iepu-nav-photo:hover {
+  border-color: var(--iepu-pink);
+  color: var(--iepu-pink);
+}
+
+.iepu-canvas-box {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  min-height: 250px;
+}
+
+.iepu-canvas-box canvas {
+  max-width: 100%;
+  max-height: 44vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(45, 41, 55, 0.16);
+  background: #1a1820;
+}
+
+.iepu-empty-preview {
+  margin: 0;
+  text-align: center;
+  color: var(--iepu-muted);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.iepu-empty-preview span {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* --- Start / Stop CTA & Progress --- */
+.iepu-action-bar {
+  display: flex;
+  gap: 10px;
+}
+
+.iepu-btn-primary {
+  flex: 1 1 auto;
+  min-height: 52px;
+  font-size: 16.5px;
+  background: var(--iepu-pink);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(201, 58, 98, 0.24);
+}
+
+.iepu-btn-primary:hover:not(:disabled) {
+  background: var(--iepu-pink-hover);
+}
+
+.iepu-btn-primary:disabled {
+  background: var(--iepu-pink-off);
+  box-shadow: none;
+  opacity: 1;
+}
+
+.iepu-btn-stop {
+  width: 100px;
+  min-height: 52px;
+  background: var(--iepu-card);
+  border: 1px solid var(--iepu-line);
+  color: var(--iepu-muted);
+}
+
+.iepu-progress-wrap {
+  margin-top: 12px;
+}
+
+.iepu-progress-track {
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--iepu-soft);
+  overflow: hidden;
+}
+
+.iepu-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--iepu-pink), #e8557d);
+  transition: width 0.18s ease;
+}
+
+.iepu-status-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+}
+
+.iepu-status-text {
+  color: var(--iepu-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.iepu-percent {
+  color: var(--iepu-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.iepu-wakelock {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #fff8eb;
+  border: 1px solid var(--iepu-peach);
+  color: #7c4a15;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* --- Failed list & retry --- */
+.iepu-failed-wrap {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--iepu-err-bg);
+  border: 1px solid rgba(201, 58, 98, 0.25);
+}
+
+.iepu-failed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--iepu-pink);
+}
+
+.iepu-failed-list {
+  max-height: 120px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  color: var(--iepu-pink);
+  font-size: 12.5px;
+}
+
+.iepu-failed-list li {
+  margin-bottom: 3px;
+}
+
+/* --- iPad Portrait / Split-View / Mobile responsive layout --- */
+@media (max-width: 960px) {
+  .iepu-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iepu-workspace {
+    min-height: 0;
+  }
+  .iepu-canvas-box canvas {
+    max-height: 38vh;
+  }
+}
+
+@media (max-width: 540px) {
+  #iephoto-pwa {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .iepu-card {
+    padding: 15px;
+  }
+  .iepu-wm-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iepu-pick-buttons {
+    flex-direction: column;
+  }
+  .iepu-btn-pick {
+    max-width: none;
+  }
+}

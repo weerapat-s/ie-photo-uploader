@@ -68,9 +68,20 @@ $e = static fn ($value): string => htmlspecialchars((string)$value, ENT_QUOTES |
       <div class="iep-albums-list" data-album-list><p class="iep-help">กำลังโหลด…</p></div>
     </section>
 
-    <section class="iep-card" data-desktop-section>
-      <h2>รหัสสำหรับโปรแกรม IE-PHOTO Uploader</h2>
-      <p class="iep-help">ช่างภาพใส่รหัสนี้ในโปรแกรมบนเครื่องตัวเอง โปรแกรมใส่ลายน้ำเองแล้วส่งขึ้นมา เซิร์ฟเวอร์แค่ตั้งชื่อ · รหัสแสดงครั้งเดียว คัดลอกเก็บไว้</p>
+    <section class="iep-card" data-desktop-section data-ipad-uploader-url="<?= $e($_['ipadUploaderUrl'] ?? '') ?>">
+      <h2>รหัสสำหรับโปรแกรม IE-PHOTO Uploader (คอม &amp; iPad)</h2>
+      <p class="iep-help">ช่างภาพใส่รหัสนี้ในโปรแกรมบนคอม หรือเปิดหน้าเว็บสำหรับ iPad เพื่อใส่ลายน้ำบนเครื่องตัวเองแล้วส่งขึ้นมา เซิร์ฟเวอร์แค่ตั้งชื่อ · รหัสแสดงครั้งเดียว คัดลอกเก็บไว้</p>
+      <?php if (!empty($_['ipadUploaderUrl'])): ?>
+        <div class="iep-links" style="margin-bottom: 16px;">
+          <div class="iep-link">
+            <span>📱 ลิงก์หน้าอัปโหลดสำหรับ iPad / เว็บ <em>(กดเพิ่มลงหน้าจอโฮมได้ ใช้รหัสงานหรือลิงก์ /s/ เดียวกัน)</em></span>
+            <div>
+              <input type="text" readonly value="<?= $e($_['ipadUploaderUrl']) ?>" data-ipad-link-input>
+              <button type="button" class="iep-secondary" data-ipad-link-copy>คัดลอก</button>
+            </div>
+          </div>
+        </div>
+      <?php endif; ?>
       <div class="iep-row">
         <label class="iep-albums-field"><span>ชื่องาน</span><input type="text" data-dc-label maxlength="80" placeholder="เช่น ChalkGames 2569"></label>
         <label class="iep-albums-field"><span>ล็อกอัลบั้ม (ไม่บังคับ)</span><select data-dc-album><option value="">ให้ช่างภาพเลือกกีฬาเอง</option></select></label>
