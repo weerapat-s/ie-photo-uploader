@@ -228,9 +228,3 @@
   resize: vertical;
 }
 #iephoto-admin .iep-scopes:focus { border-color: #69e8ff; outline: none; box-shadow: 0 0 0 3px rgba(105,232,255,.09); }
-
-.iep-ipad-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; margin-bottom: 20px; border-radius: 14px; border: 1px solid #f0b6c6; background: linear-gradient(90deg, #fff5eb, #fff0f4); color: #2d2937; }
-.iep-ipad-callout strong { display: block; font-size: 15px; margin-bottom: 3px; }
-.iep-ipad-callout span { display: block; font-size: 13px; color: #5b546a; }
-.iep-ipad-callout-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 10px; background: #c93a62; color: #fff !important; font-weight: 800; text-decoration: none !important; white-space: nowrap; }
-.iep-ipad-callout-btn:hover { background: #b32f55; color: #fff !important; }

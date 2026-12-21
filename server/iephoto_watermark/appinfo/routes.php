@@ -10,8 +10,6 @@ return [
         ['name' => 'gallery#thumbnail', 'url' => '/gallery/thumb/{id}', 'verb' => 'GET'],
         ['name' => 'gallery#photo', 'url' => '/gallery/photo/{id}', 'verb' => 'GET'],
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
-        ['name' => 'page#uploader', 'url' => '/uploader', 'verb' => 'GET'],
-        ['name' => 'page#uploaderManifest', 'url' => '/uploader/manifest.webmanifest', 'verb' => 'GET'],
         ['name' => 'upload#upload', 'url' => '/upload', 'verb' => 'POST'],
         ['name' => 'upload#sports', 'url' => '/sports', 'verb' => 'GET'],
         ['name' => 'desktop#config', 'url' => '/desktop/config', 'verb' => 'GET'],

@@ -58,7 +58,6 @@ final class AdminController extends Controller {
                 Application::APP_ID . '.gallery.album', ['token' => '__TOKEN__'],
             ),
             'albumUploadBase' => $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.page.index'),
-            'ipadUploaderUrl' => $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.page.uploader'),
             'uploadUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.page.index'),
         ]);
     }

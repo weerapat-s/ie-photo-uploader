@@ -9,21 +9,6 @@
   const status = $('[data-dc-status]');
   const list = $('[data-dc-list]');
   const albumSel = $('[data-dc-album]');
-  const ipadBaseUrl = section.dataset.ipadUploaderUrl || '';
-  const ipadCopyBtn = $('[data-ipad-link-copy]');
-  const ipadLinkInput = $('[data-ipad-link-input]');
-
-  if (ipadCopyBtn && ipadLinkInput) {
-    ipadCopyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(ipadLinkInput.value);
-        ipadCopyBtn.textContent = 'คัดลอกแล้ว';
-        setTimeout(() => { ipadCopyBtn.textContent = 'คัดลอก'; }, 1600);
-      } catch (_) {
-        ipadLinkInput.select();
-      }
-    });
-  }
 
   async function api(path, opts = {}) {
     opts.headers = Object.assign({ requesttoken: csrf, Accept: 'application/json' }, opts.headers || {});
@@ -78,24 +63,6 @@
     try {
       const made = await api(url, { method: 'POST', body });
       status.textContent = 'รหัส: ' + made.code + '  (แสดงครั้งเดียว คัดลอกเก็บไว้)';
-      if (ipadBaseUrl && made.code) {
-        const sep = ipadBaseUrl.includes('?') ? '&' : '?';
-        const directUrl = ipadBaseUrl + sep + 'code=' + encodeURIComponent(made.code);
-        const copyDirect = document.createElement('button');
-        copyDirect.type = 'button';
-        copyDirect.className = 'iep-secondary';
-        copyDirect.style.marginLeft = '10px';
-        copyDirect.textContent = 'คัดลอกลิงก์พร้อมรหัส (สำหรับ iPad)';
-        copyDirect.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(directUrl);
-            copyDirect.textContent = 'คัดลอกลิงก์ iPad แล้ว';
-          } catch (_) {
-            window.prompt('คัดลอกลิงก์สำหรับ iPad:', directUrl);
-          }
-        });
-        status.appendChild(copyDirect);
-      }
       $('[data-dc-label]').value = '';
       load();
     } catch (e) { status.textContent = e.message; }

@@ -22,16 +22,6 @@ $e = static fn ($value): string => htmlspecialchars((string)$value, ENT_QUOTES |
         <strong><?= $e($_['destination'] ?? '') ?></strong>
       </div>
 
-      <?php if (!empty($_['ipadUploaderUrl'])): ?>
-        <div class="iep-ipad-callout">
-          <div>
-            <strong>📱 ใช้ iPad / มือถือ หรือต้องการส่งรูปจำนวนมากแบบไม่หน่วงเซิร์ฟเวอร์?</strong>
-            <span>เปิดโหมดใส่ลายน้ำบนเครื่อง — รองรับทั้งแอปรูปภาพ (Photos), แอปไฟล์ / SD Card, รหัสงาน และลิงก์แชร์โฟลเดอร์ (/s/)</span>
-          </div>
-          <a class="iep-ipad-callout-btn" href="<?= $e($_['ipadUploaderUrl']) ?>">เปิดหน้าสำหรับ iPad →</a>
-        </div>
-      <?php endif; ?>
-
       <fieldset class="iep-fieldset" data-sport-wrap hidden>
         <legend>ประเภทกีฬา <span class="iep-required">จำเป็น</span></legend>
         <p class="iep-help">เลือกกีฬาที่ถ่าย — ระบบใส่ลายน้ำสีอัตโนมัติ (กลางแจ้ง = ดำ, ในร่ม = ขาว)</p>
