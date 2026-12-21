@@ -1,50 +1,718 @@
-#iephoto-admin .iep-shell { width:min(1500px,calc(100% - 38px)); max-width:none; }
-.iepad-dashboard { margin-top:18px; padding:26px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-main-background); }
-.iepad-dashboard > header { display:flex; align-items:end; justify-content:space-between; gap:20px; }.iepad-dashboard > header span { color:#f43f62; font-size:10px; font-weight:850; letter-spacing:.18em; }.iepad-dashboard > header h2 { margin:5px 0 0; font-size:clamp(24px,3vw,36px); }.iepad-dashboard > header button { min-height:39px; padding:0 14px; border:1px solid var(--color-border); border-radius:99px; background:var(--color-background-hover); }
-.iepad-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:22px; }.iepad-stats article { min-width:0; padding:18px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-background-hover); }.iepad-stats span { display:block; color:var(--color-text-maxcontrast); font-size:11px; }.iepad-stats strong { display:block; margin-top:8px; overflow:hidden; font-size:clamp(22px,3vw,36px); text-overflow:ellipsis; white-space:nowrap; }
-.iepad-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:14px; margin-top:14px; }.iepad-columns > section { min-width:0; padding:18px; border:1px solid var(--color-border); border-radius:16px; }.iepad-columns h3 { margin:0 0 13px; }.iepad-list,.iepad-history { display:grid; gap:8px; max-height:430px; overflow:auto; }.iepad-list article,.iepad-history article { display:grid; align-items:center; gap:10px; padding:11px 12px; border-radius:11px; background:var(--color-background-hover); }.iepad-list article { grid-template-columns:minmax(0,1fr) auto; }.iepad-list strong,.iepad-history strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.iepad-list small,.iepad-history small { color:var(--color-text-maxcontrast); }.iepad-history article { grid-template-columns:minmax(0,1fr) auto; }.iepad-history article > div { display:flex; min-width:0; flex-direction:column; }.iepad-status { min-height:22px; margin-top:10px; color:var(--color-text-maxcontrast); }
-@media(max-width:900px){.iepad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.iepad-columns{grid-template-columns:1fr}}
-@media(max-width:560px){.iepad-dashboard{padding:16px}.iepad-stats{grid-template-columns:1fr}.iepad-dashboard>header{align-items:start;flex-direction:column}}
+/* IE-PHOTO Admin — Clean Modern Studio UI (Mobile, iPad & Desktop)
+   Matches IE-PHOTO Desktop App & iPad PWA palette (#fcf8f5, #ffffff, #c93a62, #1f1b29). */
 
-/* ---- ขอสร้างโฟลเดอร์รูป ---- */
-.iep-albums-root { margin: 0 0 14px; color: #77716a; font-size: 12px; }
-.iep-albums-root code { padding: 2px 7px; border-radius: 6px; background: #f1eee9; color: #333; }
-.iep-albums-field { display: flex; flex: 1 1 280px; flex-direction: column; gap: 6px;
-    color: #77716a; font-size: 10px; font-weight: 800; letter-spacing: .07em; }
-.iep-albums-field input { min-height: 44px; box-sizing: border-box; padding: 0 13px;
-    border: 1px solid #d8d4cd; border-radius: 11px; background: #fff; color: #171717; font-size: 14px; }
-
-.iep-links { display: grid; gap: 14px; margin-top: 18px; padding: 16px;
-    border: 1px solid #e6e2dc; border-radius: 14px; background: #faf9f7; }
-.iep-links[hidden] { display: none !important; }
-.iep-link > span { display: block; margin-bottom: 6px; color: #55504a; font-size: 12px; font-weight: 700; }
-.iep-link em { color: #8b857d; font-style: normal; font-weight: 500; }
-.iep-link > div { display: flex; gap: 8px; }
-.iep-link input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 12px;
-    border: 1px solid #ddd8d1; border-radius: 10px; background: #fff; color: #333; font-size: 13px; }
-
-.iep-albums-listtitle { margin: 26px 0 10px; font-size: 13px; font-weight: 800; color: #55504a; }
-.iep-albums-list { display: grid; gap: 8px; }
-.iep-album-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    padding: 11px 14px; border: 1px solid #eae6e0; border-radius: 11px; background: #fff; }
-.iep-album-row strong { flex: 1 1 160px; font-size: 14px; }
-.iep-album-row small { color: #8b857d; font-size: 12px; }
-
-@media (max-width: 640px) {
-    .iep-link > div { flex-direction: column; }
+#content.app-iephoto_watermark:has(#iephoto-admin) {
+  background: #f6f2ee !important;
+  color-scheme: light !important;
 }
 
-/* Orbital control-room skin (v1.39.0). */
-#iephoto-admin .iep-shell { width:min(1500px,100%); }
-.iepad-dashboard { border-color:rgba(105,232,255,.17);background:rgba(6,14,35,.86);box-shadow:0 22px 70px rgba(0,0,0,.28); }
-.iepad-dashboard > header span { color:#69e8ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
-.iepad-dashboard > header h2,.iepad-columns h3 { color:#f2f8ff !important; }
-.iepad-dashboard > header button { border-color:rgba(105,232,255,.22);background:rgba(12,38,74,.7);color:#d9f4ff; }
-.iepad-stats article,.iepad-columns > section,.iepad-list article,.iepad-history article { border-color:rgba(105,232,255,.13);background:rgba(10,28,60,.56); }
-.iepad-stats strong { color:#8cecff;text-shadow:0 0 18px rgba(105,232,255,.2); }
-.iep-albums-root,.iep-albums-field,.iep-link > span,.iep-albums-listtitle { color:#80a0bc; }
-.iep-albums-root code { border:1px solid rgba(105,232,255,.16);background:rgba(12,35,68,.72);color:#bdeeff; }
-.iep-albums-field input,.iep-link input { border-color:rgba(105,232,255,.2);background:#07132e;color:#e7f7ff; }
-.iep-links { border-color:rgba(105,232,255,.15);background:rgba(8,24,53,.62); }
-.iep-link em,.iep-album-row small { color:#6384a2; }
-.iep-album-row { border-color:rgba(105,232,255,.13);background:rgba(10,28,60,.56); }
+#iephoto-admin {
+  --adm-bg: #f6f2ee;
+  --adm-card: #ffffff;
+  --adm-soft: #f5f0eb;
+  --adm-soft-hover: #ebe3dc;
+  --adm-line: #e4dcd4;
+  --adm-line-strong: #cfc4b9;
+  --adm-ink: #1f1b29;
+  --adm-muted: #665f73;
+  --adm-pink: #c93a62;
+  --adm-pink-hover: #b02d52;
+  --adm-pink-pale: #fff0f4;
+  --adm-mint: #e7f6ee;
+  --adm-mint-ink: #176642;
+
+  --color-main-background: #ffffff;
+  --color-main-text: #1f1b29;
+  --color-text-maxcontrast: #665f73;
+  --color-border: #e4dcd4;
+  --color-border-dark: #cfc4b9;
+  --color-background-hover: #f5f0eb;
+  --color-background-dark: #ece5de;
+  --color-primary-element: #c93a62;
+  --color-primary-element-light: #fff0f4;
+  --color-primary-element-text: #ffffff;
+  --color-primary-element-text-dark: #1f1b29;
+
+  background: radial-gradient(circle at 8% 0%, rgba(255, 207, 168, 0.24), transparent 28%),
+              radial-gradient(circle at 92% 4%, rgba(201, 58, 98, 0.09), transparent 26%),
+              var(--adm-bg) !important;
+  color: var(--adm-ink) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Thonburi", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+  padding: 24px 20px 64px !important;
+}
+
+#iephoto-admin::before {
+  display: none !important;
+}
+
+#iephoto-admin *,
+#iephoto-admin *::before,
+#iephoto-admin *::after {
+  box-sizing: border-box;
+}
+
+#iephoto-admin .iep-shell {
+  width: min(1160px, 100%) !important;
+  max-width: 1160px !important;
+  margin: 0 auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --- Header --- */
+#iephoto-admin .iep-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 !important;
+  padding: 16px 20px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 18px !important;
+  background: var(--adm-card) !important;
+  box-shadow: 0 8px 24px rgba(31, 27, 41, 0.05) !important;
+  backdrop-filter: none !important;
+}
+
+#iephoto-admin .iep-header img {
+  width: 56px !important;
+  height: 56px !important;
+  padding: 6px;
+  border: 1px solid #2b2636 !important;
+  border-radius: 14px !important;
+  background: #1a1622 !important;
+  box-shadow: 0 6px 16px rgba(31, 27, 41, 0.14) !important;
+  flex: 0 0 auto;
+}
+
+#iephoto-admin .iep-header h1 {
+  margin: 0 0 2px !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: var(--adm-ink) !important;
+  text-shadow: none !important;
+}
+
+#iephoto-admin .iep-header p {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  color: var(--adm-muted) !important;
+}
+
+#iephoto-admin .iep-admin-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px !important;
+  border: 1px solid var(--adm-line-strong) !important;
+  border-radius: 999px !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+#iephoto-admin .iep-admin-link:hover {
+  border-color: var(--adm-pink) !important;
+  background: var(--adm-pink-pale) !important;
+  color: var(--adm-pink) !important;
+}
+
+/* --- Cards --- */
+#iephoto-admin .iep-card {
+  margin: 0 !important;
+  padding: 22px 24px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 18px !important;
+  background: var(--adm-card) !important;
+  box-shadow: 0 10px 28px rgba(31, 27, 41, 0.05) !important;
+  backdrop-filter: none !important;
+}
+
+#iephoto-admin [data-active-target-section] {
+  border: 2px solid rgba(201, 58, 98, 0.28) !important;
+  box-shadow: 0 12px 32px rgba(201, 58, 98, 0.08) !important;
+}
+
+#iephoto-admin .iep-card h2 {
+  margin: 0 0 6px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: var(--adm-ink) !important;
+  text-shadow: none !important;
+}
+
+#iephoto-admin .iep-card h3,
+#iephoto-admin .iep-albums-listtitle {
+  margin: 22px 0 10px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--adm-ink) !important;
+  text-shadow: none !important;
+}
+
+#iephoto-admin .iep-help {
+  margin: 0 0 16px !important;
+  color: var(--adm-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+#iephoto-admin .iep-help a {
+  color: var(--adm-pink) !important;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+/* --- Status / Destination banner --- */
+#iephoto-admin .iep-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 13px 16px !important;
+  margin: 0 0 16px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 12px !important;
+  background: var(--adm-soft) !important;
+}
+
+#iephoto-admin .iep-destination span {
+  color: var(--adm-muted) !important;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#iephoto-admin .iep-destination strong {
+  color: var(--adm-ink);
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+#iephoto-admin .iep-albums-root {
+  margin: 0 0 14px !important;
+  color: var(--adm-muted) !important;
+  font-size: 13px;
+}
+
+#iephoto-admin .iep-albums-root code {
+  padding: 3px 8px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 7px !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+  font-size: 12.5px;
+}
+
+/* --- Labels, Form Rows & Inputs (Fixes mobile vertical stretch bug!) --- */
+#iephoto-admin .iep-card > label {
+  display: block !important;
+  margin: 14px 0 6px !important;
+  color: var(--adm-muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+#iephoto-admin .iep-row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px !important;
+  margin: 0 0 14px !important;
+}
+
+#iephoto-admin .iep-albums-field {
+  display: flex !important;
+  flex: 1 1 220px !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  min-width: 0;
+  color: var(--adm-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+#iephoto-admin .iep-albums-field > span {
+  display: block;
+  color: var(--adm-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+#iephoto-admin input:not([type="file"]):not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+#iephoto-admin select,
+#iephoto-admin textarea,
+#iephoto-admin .iep-folder-toggle {
+  width: 100% !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--adm-line-strong) !important;
+  border-radius: 11px !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+  font-size: 15px !important;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+#iephoto-admin textarea.iep-scopes {
+  padding: 11px 13px !important;
+  min-height: 84px !important;
+  line-height: 1.55 !important;
+}
+
+#iephoto-admin input::placeholder,
+#iephoto-admin textarea::placeholder {
+  color: #978fa3 !important;
+}
+
+#iephoto-admin input:focus,
+#iephoto-admin select:focus,
+#iephoto-admin textarea:focus {
+  border-color: var(--adm-pink) !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(201, 58, 98, 0.14) !important;
+  outline: none !important;
+}
+
+/* --- Folder Picker Popover --- */
+#iephoto-admin .iep-folder-row {
+  align-items: stretch !important;
+}
+
+#iephoto-admin .iep-folder-toggle {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+
+#iephoto-admin .iep-folder-popover {
+  border: 1px solid var(--adm-line-strong) !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 16px 38px rgba(31, 27, 41, 0.16) !important;
+}
+
+#iephoto-admin .iep-folder-search {
+  margin-bottom: 8px !important;
+  background: var(--adm-soft) !important;
+}
+
+#iephoto-admin .iep-folder-option {
+  color: var(--adm-ink) !important;
+  font-size: 14px !important;
+  border-radius: 9px !important;
+}
+
+#iephoto-admin .iep-folder-option:hover {
+  background: var(--adm-soft) !important;
+}
+
+#iephoto-admin .iep-folder-option[aria-selected="true"] {
+  background: var(--adm-pink-pale) !important;
+  color: var(--adm-pink) !important;
+  font-weight: 800 !important;
+}
+
+/* --- High-Contrast Buttons (Fixes unreadable dark-red text!) --- */
+#iephoto-admin button.iep-primary,
+#iephoto-admin button.iep-secondary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 44px !important;
+  padding: 0 18px !important;
+  border-radius: 11px !important;
+  font-family: inherit !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+
+#iephoto-admin button.iep-primary {
+  width: auto !important;
+  margin: 0 !important;
+  border: 1px solid var(--adm-pink) !important;
+  background: var(--adm-pink) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(201, 58, 98, 0.22) !important;
+}
+
+#iephoto-admin button.iep-primary:hover:not(:disabled) {
+  background: var(--adm-pink-hover) !important;
+  border-color: var(--adm-pink-hover) !important;
+  color: #ffffff !important;
+}
+
+#iephoto-admin button.iep-secondary {
+  margin: 0 !important;
+  border: 1px solid var(--adm-line-strong) !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+  box-shadow: none !important;
+}
+
+#iephoto-admin button.iep-secondary:hover:not(:disabled) {
+  border-color: var(--adm-pink) !important;
+  background: var(--adm-pink-pale) !important;
+  color: var(--adm-pink) !important;
+}
+
+#iephoto-admin button:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+#iephoto-admin .iep-locked-badge {
+  border: 1px solid var(--adm-line-strong) !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-muted) !important;
+}
+
+/* --- Copyable Links & Album List Rows --- */
+#iephoto-admin .iep-links {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0 !important;
+  padding: 14px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 14px !important;
+  background: #faf7f4 !important;
+}
+
+#iephoto-admin .iep-links[hidden] {
+  display: none !important;
+}
+
+#iephoto-admin .iep-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#iephoto-admin .iep-link > span {
+  color: var(--adm-ink) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+#iephoto-admin .iep-link em {
+  color: var(--adm-muted) !important;
+  font-style: normal;
+  font-weight: 500;
+}
+
+#iephoto-admin .iep-link > div {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+#iephoto-admin .iep-link input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  background: #ffffff !important;
+  font-size: 13.5px !important;
+}
+
+#iephoto-admin .iep-albums-list {
+  display: grid;
+  gap: 10px !important;
+}
+
+#iephoto-admin .iep-album-row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px !important;
+  padding: 13px 15px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 13px !important;
+  background: #fcfaf8 !important;
+}
+
+#iephoto-admin .iep-album-row strong {
+  flex: 1 1 140px;
+  font-size: 15px !important;
+  font-weight: 800;
+  color: var(--adm-ink) !important;
+}
+
+#iephoto-admin .iep-album-row small {
+  color: var(--adm-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+}
+
+#iephoto-admin .iep-album-row button.iep-secondary {
+  min-height: 38px !important;
+  padding: 0 13px !important;
+  font-size: 13px !important;
+  background: #ffffff !important;
+}
+
+/* --- Watermark Colour Radio Pills & Scan Rows --- */
+#iephoto-admin .iep-wmcolour-label {
+  margin: 14px 0 8px !important;
+  color: var(--adm-muted) !important;
+  font-size: 13px !important;
+}
+
+#iephoto-admin .iep-wmcolour-option > span {
+  border: 1px solid var(--adm-line-strong) !important;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+}
+
+#iephoto-admin .iep-wmcolour-option > input:checked + span {
+  border-color: var(--adm-pink) !important;
+  background: var(--adm-pink-pale) !important;
+  color: var(--adm-pink) !important;
+  box-shadow: 0 0 0 2px rgba(201, 58, 98, 0.14) !important;
+}
+
+#iephoto-admin .iep-wmcolour-chip {
+  border: 1px solid rgba(31, 27, 41, 0.25) !important;
+}
+
+#iephoto-admin .iep-scan-row,
+#iephoto-admin .iep-results li {
+  border: 1px solid var(--adm-line) !important;
+  background: #fcfaf8 !important;
+  color: var(--adm-ink) !important;
+}
+
+#iephoto-admin .iep-status {
+  margin-top: 12px !important;
+  color: var(--adm-ink) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.5;
+}
+
+/* --- Analytics Dashboard --- */
+#iephoto-admin .iepad-dashboard {
+  margin: 0 !important;
+  padding: 22px 24px !important;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 18px !important;
+  background: var(--adm-card) !important;
+  box-shadow: 0 10px 28px rgba(31, 27, 41, 0.05) !important;
+}
+
+#iephoto-admin .iepad-dashboard > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#iephoto-admin .iepad-dashboard > header span {
+  color: var(--adm-pink) !important;
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+#iephoto-admin .iepad-dashboard > header h2 {
+  margin: 4px 0 0 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: var(--adm-ink) !important;
+}
+
+#iephoto-admin .iepad-dashboard > header button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--adm-line-strong) !important;
+  border-radius: 999px;
+  background: var(--adm-soft) !important;
+  color: var(--adm-ink) !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#iephoto-admin .iepad-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+#iephoto-admin .iepad-stats article {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 14px;
+  background: #fcfaf8 !important;
+}
+
+#iephoto-admin .iepad-stats span {
+  display: block;
+  color: var(--adm-muted) !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#iephoto-admin .iepad-stats strong {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: clamp(20px, 2.4vw, 30px);
+  font-weight: 800;
+  color: var(--adm-pink) !important;
+  text-shadow: none !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#iephoto-admin .iepad-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+#iephoto-admin .iepad-columns > section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 14px;
+  background: #fcfaf8 !important;
+}
+
+#iephoto-admin .iepad-columns h3 {
+  margin: 0 0 12px !important;
+  font-size: 15px !important;
+  color: var(--adm-ink) !important;
+}
+
+#iephoto-admin .iepad-list,
+#iephoto-admin .iepad-history {
+  display: grid;
+  gap: 8px;
+  max-height: 400px;
+  overflow: auto;
+}
+
+#iephoto-admin .iepad-list article,
+#iephoto-admin .iepad-history article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--adm-line) !important;
+  border-radius: 10px;
+  background: #ffffff !important;
+}
+
+#iephoto-admin .iepad-list strong,
+#iephoto-admin .iepad-history strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--adm-ink) !important;
+  font-size: 13.5px;
+}
+
+#iephoto-admin .iepad-list small,
+#iephoto-admin .iepad-history small {
+  color: var(--adm-muted) !important;
+  font-size: 12px;
+}
+
+#iephoto-admin .iepad-history article > div,
+#iephoto-admin .iepad-list article > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+#iephoto-admin .iepad-status {
+  min-height: 20px;
+  margin-top: 10px;
+  color: var(--adm-muted) !important;
+  font-size: 12.5px;
+}
+
+/* --- Mobile & Tablet Responsive Polish --- */
+@media (max-width: 900px) {
+  #iephoto-admin .iepad-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #iephoto-admin .iepad-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  #iephoto-admin {
+    padding: 12px 12px 48px !important;
+  }
+  #iephoto-admin .iep-header {
+    padding: 14px !important;
+    flex-wrap: wrap;
+  }
+  #iephoto-admin .iep-header img {
+    width: 46px !important;
+    height: 46px !important;
+  }
+  #iephoto-admin .iep-admin-link {
+    width: 100%;
+    margin-left: 0;
+  }
+  #iephoto-admin .iep-card,
+  #iephoto-admin .iepad-dashboard {
+    padding: 16px !important;
+    border-radius: 15px !important;
+  }
+  /* Crucial fix: reset flex-basis to auto in vertical flex column so fields never stretch 280px tall! */
+  #iephoto-admin .iep-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  #iephoto-admin .iep-albums-field {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+  }
+  #iephoto-admin button.iep-primary,
+  #iephoto-admin button.iep-secondary {
+    width: 100% !important;
+  }
+  #iephoto-admin .iep-link > div {
+    flex-direction: column !important;
+  }
+  #iephoto-admin .iep-album-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px !important;
+  }
+  #iephoto-admin .iep-album-row strong {
+    grid-column: 1 / -1;
+  }
+  #iephoto-admin .iep-album-row small {
+    grid-column: 1 / -1;
+    margin-top: -4px;
+  }
+  #iephoto-admin .iepad-dashboard > header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
