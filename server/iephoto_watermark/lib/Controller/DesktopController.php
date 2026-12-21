@@ -40,6 +40,24 @@ final class DesktopController extends Controller {
     /** @return array<string,mixed>|null */
     private function codeRecord(): ?array {
         $value = trim((string)$this->request->getHeader('X-IEPhoto-Code'));
+        // "" or "active" = centralized folder currently opened by Admin (no link/code pasting needed).
+        if ($value === '' || strtolower($value) === 'active') {
+            [$folder, $reason, $uid, $path] = $this->uploads->resolveActiveTargetFolder();
+            if ($folder === null) {
+                $this->denyReason = $reason;
+                return null;
+            }
+            $name = $path === '/' ? 'หน้าหลัก (/)' : $folder->getName();
+            return [
+                'id' => substr(hash('sha256', 'active:' . $uid . ':' . $path), 0, 12),
+                'label' => $name,
+                'album' => $name,
+                'expiresAt' => 0,
+                'activeTarget' => true,
+                'activePath' => $path,
+                'activeFolder' => $folder,
+            ];
+        }
         // "share:TOKEN" = a Nextcloud public share link (/s/TOKEN) of a folder that already accepts uploads.
         if (str_starts_with($value, 'share:')) {
             $token = substr($value, 6);
@@ -83,8 +101,8 @@ final class DesktopController extends Controller {
             return $this->denied();
         }
         $album = (string)($record['album'] ?? '');
-        if (isset($record['shareToken'])) {
-            // Any folder: the photographer picks the watermark colour (white indoors, black outdoors).
+        if (!empty($record['activeTarget']) || isset($record['shareToken'])) {
+            // Centralized active folder or any shared folder: the photographer picks black or white watermark.
             $sports = [
                 ['name' => $album, 'colour' => 'black', 'label' => $album . ' · ลายน้ำดำ'],
                 ['name' => $album, 'colour' => 'white', 'label' => $album . ' · ลายน้ำขาว'],
@@ -96,6 +114,9 @@ final class DesktopController extends Controller {
         }
         $logo = dirname(__DIR__, 2) . '/img/watermark.png';
         return new JSONResponse([
+            'mode' => !empty($record['activeTarget']) ? 'active' : (isset($record['shareToken']) ? 'share' : 'code'),
+            'targetId' => (string)$record['id'],
+            'targetPath' => (string)($record['activePath'] ?? ''),
             'label' => $record['label'],
             'album' => $album,
             'expiresAt' => $record['expiresAt'],
@@ -135,9 +156,15 @@ final class DesktopController extends Controller {
             return new JSONResponse(['error' => 'sha256 ไม่ถูกต้อง'], 422);
         }
         $codeId = (string)$record['id'];
+        // If Admin switched the active folder mid-upload, stop the old batch so photos never spill into a new event.
+        $expectedTargetId = trim((string)$this->request->getParam('targetId', ''));
+        if (!empty($record['activeTarget']) && $expectedTargetId !== '' && $expectedTargetId !== $codeId) {
+            $this->denyReason = 'active_changed';
+            return $this->denied();
+        }
         $album = (string)($record['album'] ?? '') !== '' ? (string)$record['album'] : (string)$this->request->getParam('sport', '');
-        $shareFolder = null;
-        if (isset($record['shareToken'])) {
+        $shareFolder = $record['activeFolder'] ?? null;
+        if ($shareFolder === null && isset($record['shareToken'])) {
             [$shareFolder, $reason] = $this->uploads->desktopShareTarget((string)$record['shareToken']);
             if ($shareFolder === null) {
                 $this->denyReason = $reason;

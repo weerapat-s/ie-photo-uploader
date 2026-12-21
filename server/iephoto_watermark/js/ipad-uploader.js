@@ -42,6 +42,9 @@
     share_password: 'ลิงก์แชร์นี้มีรหัสผ่าน โปรแกรมใช้ไม่ได้ ให้แอดมินสร้างลิงก์ที่ไม่มีรหัสผ่าน',
     share_read_only: 'ลิงก์แชร์นี้ดูได้อย่างเดียว ส่งรูปไม่ได้ ให้แอดมินตั้งเป็น "แก้ไขได้" หรือ "อัปโหลดอย่างเดียว"',
     share_not_folder: 'ลิงก์แชร์นี้ไม่ใช่โฟลเดอร์ ใช้ส่งรูปไม่ได้',
+    active_closed: 'แอดมินยังไม่ได้เปิดรับอัปโหลดโฟลเดอร์ในขณะนี้ (รอแอดมินกดเปิดแล้วแตะ "รีเฟรชโฟลเดอร์")',
+    active_missing: 'โฟลเดอร์ที่แอดมินเลือกถูกลบหรือย้ายแล้ว กรุณาแจ้งแอดมินเลือกโฟลเดอร์ใหม่',
+    active_changed: 'แอดมินเปลี่ยนโฟลเดอร์ปลายทางแล้ว กรุณาแตะ "รีเฟรชโฟลเดอร์" เพื่ออัปโหลดเข้าโฟลเดอร์ล่าสุด',
   };
 
   class AuthError extends Error {
@@ -496,7 +499,7 @@
       throw lastErr || new Error('โหลดโลโก้ลายน้ำไม่สำเร็จ');
     }
 
-    async upload(blob, uploadFileName, sha256, uploader, sport, position, signal) {
+    async upload(blob, uploadFileName, sha256, uploader, sport, position, signal, targetId) {
       const resp = await this._send(this.uploadUrl, () => {
         const form = new FormData();
         form.append('photo', blob, uploadFileName);
@@ -505,6 +508,7 @@
         form.append('sport', sport);
         form.append('position', position);
         form.append('originalName', uploadFileName);
+        if (targetId) form.append('targetId', targetId);
         return { method: 'POST', body: form };
       }, signal);
 
@@ -594,7 +598,8 @@
             settings.uploader,
             settings.sport,
             settings.position,
-            signal
+            signal,
+            settings.targetId || ''
           );
           if (signal.stopped || abortedByAuth) return;
           if (res.ok) {
@@ -1213,18 +1218,15 @@
     async function connect() {
       if (running) return;
       const rawText = codeInput.value.trim();
-      if (!rawText) {
-        setConn('กรุณาวางลิงก์งาน ลิงก์แชร์โฟลเดอร์ (/s/) หรือรหัสงานก่อน', 'error');
-        codeInput.focus();
-        return;
+      if (rawText) {
+        const bad = explainBadLink(rawText);
+        if (bad) {
+          setConn(bad, 'error');
+          return;
+        }
       }
-      const bad = explainBadLink(rawText);
-      if (bad) {
-        setConn(bad, 'error');
-        return;
-      }
-      const parsedCode = parseCredential(rawText);
-      setConn('กำลังเชื่อมต่องาน…', 'busy');
+      const parsedCode = rawText ? parseCredential(rawText) : 'active';
+      setConn(rawText ? 'กำลังเชื่อมต่องาน…' : 'กำลังตรวจสอบโฟลเดอร์ที่แอดมินเปิดรับ…', 'busy');
       connectBtn.disabled = true;
 
       try {
@@ -1262,7 +1264,10 @@
 
         savePrefs();
         const via = isFastLane ? 'ช่องทางด่วน' : 'อินเทอร์เน็ต';
-        setConn(`เชื่อมต่อแล้ว · งาน: ${cfg.label} · ผ่าน${via}`, 'ok');
+        const targetText = cfg.mode === 'active'
+          ? `โฟลเดอร์แอดมิน: ${cfg.targetPath || cfg.label}`
+          : `งาน: ${cfg.label}`;
+        setConn(`เชื่อมต่อแล้ว · ${targetText} · ผ่าน${via}`, 'ok');
         drawPreview();
       } catch (err) {
         client = null;
@@ -1338,7 +1343,8 @@
       updateControlsState();
       await acquireWakeLock();
 
-      const state = await new SeenState(client.code).init();
+      const stateKey = (configData && configData.targetId) ? ('target_' + configData.targetId) : client.code;
+      const state = await new SeenState(stateKey).init();
       const settings = {
         uploader,
         sport: sportRec.name,
@@ -1349,6 +1355,7 @@
         widthRatio: (configData && configData.widthRatio) || 0.07,
         marginRatio: (configData && configData.marginRatio) || 0.02,
         jpegQuality: (configData && configData.jpegQuality) || 96,
+        targetId: (configData && configData.targetId) || '',
       };
 
       const batchStartedAt = Date.now();
@@ -1556,9 +1563,7 @@
 
     loadPrefs();
     updateControlsState();
-    if (initialCred) {
-      connect();
-    }
+    connect();
   }
 
   return {

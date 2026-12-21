@@ -10,6 +10,7 @@ $e = static fn ($value): string => htmlspecialchars((string)$value, ENT_QUOTES |
 ?>
 <div id="iephoto-admin"
      data-desktop-codes-url="<?= $e($_['desktopCodesUrl'] ?? '') ?>"
+     data-active-target-url="<?= $e($_['activeTargetUrl'] ?? '') ?>"
      data-config-url="<?= $e($_['configUrl'] ?? '') ?>"
      data-album-api="<?= $e($_['albumApiUrl'] ?? '') ?>"
      data-album-view-base="<?= $e($_['albumViewBase'] ?? '') ?>"
@@ -28,6 +29,43 @@ $e = static fn ($value): string => htmlspecialchars((string)$value, ENT_QUOTES |
       <div><h1>IE Photo Admin</h1><p>กำหนดพื้นที่จัดเก็บรูปจากหน้าอัปโหลด</p></div>
       <a class="iep-admin-link" href="<?= $e($_['uploadUrl'] ?? '') ?>">← หน้าอัปโหลด</a>
     </header>
+
+    <section class="iep-card" data-active-target-section>
+      <h2>📡 โฟลเดอร์ที่เปิดรับอัปโหลดตอนนี้ (ควบคุมทุกเครื่องจากศูนย์กลาง)</h2>
+      <p class="iep-help">
+        เลือกโฟลเดอร์ที่ต้องการแล้วกด <strong>เปิดรับอัปโหลดโฟลเดอร์นี้</strong> — โปรแกรมบนคอม (Windows/Mac) และหน้า iPad/เว็บทุกเครื่องที่อยู่นอกวง LAN จะอัปโหลดเข้าได้เฉพาะโฟลเดอร์นี้ทันทีโดยไม่ต้องก๊อปลิงก์หรือใส่รหัส (ช่างภาพเลือกสีลายน้ำดำ/ขาวเองได้) · เมื่อจบงานกด <strong>ปิดรับอัปโหลด</strong> ทุกเครื่องจะส่งไม่ได้ทันที
+      </p>
+      <div class="iep-destination" data-at-banner>
+        <span>สถานะปัจจุบัน</span>
+        <strong data-at-state>กำลังโหลด…</strong>
+      </div>
+      <label for="iep-at-owner">เจ้าของพื้นที่ Nextcloud</label>
+      <select id="iep-at-owner" data-at-owner><option>กำลังโหลดผู้ใช้…</option></select>
+
+      <label for="iep-at-folder">โฟลเดอร์ที่จะเปิดรับอัปโหลด</label>
+      <div class="iep-row iep-folder-row">
+        <div class="iep-folder-picker" data-at-picker>
+          <input type="hidden" value="/" data-at-folder>
+          <button id="iep-at-folder" type="button" class="iep-folder-toggle" data-at-toggle aria-haspopup="listbox" aria-expanded="false">
+            <span class="iep-folder-icon" aria-hidden="true">📁</span>
+            <span data-at-selected>กำลังโหลดโฟลเดอร์…</span>
+            <span class="iep-folder-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="iep-folder-popover" data-at-popover hidden>
+            <input type="search" class="iep-folder-search" placeholder="ค้นหาชื่อโฟลเดอร์…" aria-label="ค้นหาโฟลเดอร์" data-at-search>
+            <div class="iep-folder-options" role="listbox" aria-label="รายการโฟลเดอร์" data-at-options></div>
+            <div class="iep-folder-empty" data-at-empty hidden>ไม่พบโฟลเดอร์ที่ค้นหา</div>
+          </div>
+        </div>
+        <button type="button" class="iep-secondary" data-at-new-folder>＋ สร้างโฟลเดอร์</button>
+      </div>
+
+      <div class="iep-row">
+        <button type="button" class="iep-primary" data-at-enable style="margin-top:0;">🟢 เปิดรับอัปโหลดโฟลเดอร์นี้</button>
+        <button type="button" class="iep-secondary" data-at-disable>🔴 ปิดรับอัปโหลด</button>
+      </div>
+      <div class="iep-status" data-at-status role="status" aria-live="polite"></div>
+    </section>
 
     <section class="iep-card iep-albums">
       <h2>ขอสร้างโฟลเดอร์รูป</h2>

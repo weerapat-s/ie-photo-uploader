@@ -221,3 +221,37 @@ test('UploadClient and runUploadPipeline retry transients, skip seen SHA-256, is
   assert.equal(authSummary.authError, 'share_read_only');
   assert.equal(authSummary.uploaded, 0);
 });
+
+test('active-target mode sends targetId and surfaces active_closed / active_changed errors', async () => {
+  assert.ok(pwa.AUTH_MESSAGES.active_closed);
+  assert.ok(pwa.AUTH_MESSAGES.active_missing);
+  assert.ok(pwa.AUTH_MESSAGES.active_changed);
+
+  let seenTargetId = null;
+  let seenHeader = null;
+  const activeClient = new pwa.UploadClient({
+    configUrl: '/cfg',
+    uploadUrl: '/upl',
+    code: 'active',
+    fetchImpl: async (url, init) => {
+      seenHeader = init.headers['X-IEPhoto-Code'];
+      seenTargetId = init.body.get('targetId');
+      return { status: 401, ok: false, json: async () => ({ error: 'active_changed' }) };
+    },
+    sleep: async () => {},
+  });
+
+  const summary = await pwa.runUploadPipeline({
+    files: [{ name: 'a.jpg', sha: 'e'.repeat(64) }],
+    client: activeClient,
+    state: await new pwa.SeenState('target_abc123', { getItem: () => null, setItem: () => {} }).init(),
+    hashFile: async (f) => f.sha,
+    watermarkFile: async (f) => ({ blob: new Blob(['x']), uploadName: f.name }),
+    settings: { uploader: 'สมชาย', sport: 'ฟุตบอล', position: 'top-left', targetId: 'abc123def456' },
+    uploadConcurrency: 1,
+  });
+  assert.equal(seenHeader, 'active');
+  assert.equal(seenTargetId, 'abc123def456');
+  assert.equal(summary.authError, 'active_changed');
+  assert.equal(summary.uploaded, 0);
+});

@@ -151,6 +151,87 @@ final class UploadService {
         $this->config->setAppValue(Application::APP_ID, 'target_path', $relative);
     }
 
+    /**
+     * Admin-selected live upload folder that every desktop & iPad uploader connects to automatically
+     * without copying links or event codes. Photographers can only upload here while enabled.
+     *
+     * @return array{enabled:bool,uid:string,path:string,label:string,updatedAt:int,users:list<array{uid:string,name:string}>}
+     */
+    public function activeTargetConfig(): array {
+        $users = [];
+        foreach ($this->userManager->search('') as $user) {
+            $users[] = ['uid' => $user->getUID(), 'name' => $user->getDisplayName()];
+        }
+        usort($users, static fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+        $uid = $this->config->getAppValue(Application::APP_ID, 'active_target_uid', '');
+        if ($uid === '') {
+            $uid = $this->config->getAppValue(Application::APP_ID, 'target_uid', '');
+        }
+        $path = $this->config->getAppValue(Application::APP_ID, 'active_target_path', '');
+        if ($path === '') {
+            $path = $this->config->getAppValue(Application::APP_ID, 'target_path', '/');
+        }
+        $enabled = $this->config->getAppValue(Application::APP_ID, 'active_target_enabled', '0') === '1';
+        $updatedAt = (int)$this->config->getAppValue(Application::APP_ID, 'active_target_updated_at', '0');
+        $clean = $this->cleanPath($path);
+        $label = $clean === '' ? 'หน้าหลัก (/)' : basename($clean);
+        return [
+            'enabled' => $enabled,
+            'uid' => $uid,
+            'path' => $clean === '' ? '/' : '/' . $clean,
+            'label' => $label,
+            'updatedAt' => $updatedAt,
+            'users' => $users,
+        ];
+    }
+
+    /**
+     * Enable/switch or disable the centralized live upload folder.
+     *
+     * @return array{enabled:bool,uid:string,path:string,label:string,updatedAt:int,users:list<array{uid:string,name:string}>}
+     */
+    public function saveActiveTarget(string $uid, string $path, bool $enabled): array {
+        if ($enabled) {
+            $uid = trim($uid);
+            if ($uid === '') {
+                throw new \RuntimeException('กรุณาเลือกเจ้าของพื้นที่ Nextcloud');
+            }
+            $folder = $this->resolveUserFolder($uid, $path);
+            $relative = $this->relativePath($folder, $uid);
+            $this->config->setAppValue(Application::APP_ID, 'active_target_uid', $uid);
+            $this->config->setAppValue(Application::APP_ID, 'active_target_path', $relative);
+            $this->config->setAppValue(Application::APP_ID, 'active_target_enabled', '1');
+            $this->config->setAppValue(Application::APP_ID, 'active_target_updated_at', (string)time());
+        } else {
+            $this->config->setAppValue(Application::APP_ID, 'active_target_enabled', '0');
+            $this->config->setAppValue(Application::APP_ID, 'active_target_updated_at', (string)time());
+        }
+        return $this->activeTargetConfig();
+    }
+
+    /**
+     * Resolve the live folder currently opened by Admin for all uploader clients.
+     *
+     * @return array{0:?Folder,1:string,2:string,3:string} [folder|null, denyReason, uid, relativePath]
+     */
+    public function resolveActiveTargetFolder(): array {
+        if ($this->config->getAppValue(Application::APP_ID, 'active_target_enabled', '0') !== '1') {
+            return [null, 'active_closed', '', ''];
+        }
+        $uid = trim($this->config->getAppValue(Application::APP_ID, 'active_target_uid', ''));
+        $path = $this->config->getAppValue(Application::APP_ID, 'active_target_path', '/');
+        if ($uid === '') {
+            return [null, 'active_closed', '', ''];
+        }
+        try {
+            $folder = $this->resolveUserFolder($uid, $path);
+            $relative = $this->relativePath($folder, $uid);
+            return [$folder, '', $uid, $relative];
+        } catch (\Throwable) {
+            return [null, 'active_missing', $uid, $path];
+        }
+    }
+
     /** @return list<string> */
     public function listFoldersForUser(string $uid): array {
         $root = $this->userFolderFor($uid);

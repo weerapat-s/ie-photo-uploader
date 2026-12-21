@@ -52,6 +52,7 @@ final class AdminController extends Controller {
             'scopesUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.admin.saveScopes'),
             'webhookUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.admin.saveWebhook'),
             'desktopCodesUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.admin.desktopCodes'),
+            'activeTargetUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.admin.activeTarget'),
             'requestPageUrl' => $this->urlGenerator->linkToRoute(Application::APP_ID . '.request.index'),
             'destinationLocked' => $this->service->destinationLocked(),
             'albumViewBase' => $this->urlGenerator->linkToRouteAbsolute(
@@ -240,5 +241,24 @@ final class AdminController extends Controller {
             return new JSONResponse(['error' => 'ต้องเป็นผู้ดูแลระบบ'], 403);
         }
         return new JSONResponse(['revoked' => $this->desktopCodes->revoke($id)]);
+    }
+
+    public function activeTarget(): JSONResponse {
+        if (!$this->isAdmin()) {
+            return new JSONResponse(['error' => 'ต้องเป็นผู้ดูแลระบบ'], 403);
+        }
+        return new JSONResponse($this->service->activeTargetConfig());
+    }
+
+    public function saveActiveTarget(string $uid = '', string $path = '/', string $enabled = '1'): JSONResponse {
+        if (!$this->isAdmin()) {
+            return new JSONResponse(['error' => 'ต้องเป็นผู้ดูแลระบบ'], 403);
+        }
+        try {
+            $isOn = in_array(strtolower(trim($enabled)), ['1', 'true', 'on', 'yes'], true);
+            return new JSONResponse($this->service->saveActiveTarget($uid, $path, $isOn));
+        } catch (\Throwable $e) {
+            return new JSONResponse(['error' => $e->getMessage()], 400);
+        }
     }
 }

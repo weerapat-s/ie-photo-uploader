@@ -57,20 +57,8 @@ $crew = ['เดียว', 'ปลื้ม', 'เก้า', 'วีโก้'
             <h2 id="iepu-step1">เชื่อมต่องาน</h2>
           </div>
 
-          <label class="iepu-label" for="iepu-code">ลิงก์งาน ลิงก์แชร์โฟลเดอร์ (/s/) หรือ รหัสงาน</label>
-          <div class="iepu-input-row">
-            <input id="iepu-code"
-                   type="text"
-                   class="iepu-input"
-                   autocomplete="off"
-                   autocapitalize="off"
-                   autocorrect="off"
-                   spellcheck="false"
-                   placeholder="วางลิงก์ /s/... ลิงก์อัลบั้ม หรือรหัสงาน"
-                   value="<?= $e($_['initialCredential'] ?? '') ?>"
-                   data-code-input>
-            <button type="button" class="iepu-btn iepu-btn-soft" data-paste-btn title="วางจากคลิปบอร์ด">วาง</button>
-          </div>
+          <div class="iepu-conn is-busy" data-conn-status role="status" aria-live="polite">กำลังตรวจสอบโฟลเดอร์ที่แอดมินเปิดรับ…</div>
+          <button type="button" class="iepu-btn iepu-btn-outline" data-connect-btn>↻ รีเฟรชโฟลเดอร์จากแอดมิน</button>
 
           <label class="iepu-label" for="iepu-uploader">ชื่อช่างภาพ (ชื่อโฟลเดอร์ที่จะเก็บรูป)</label>
           <input id="iepu-uploader"
@@ -86,8 +74,23 @@ $crew = ['เดียว', 'ปลื้ม', 'เก้า', 'วีโก้'
             <?php endforeach; ?>
           </div>
 
-          <button type="button" class="iepu-btn iepu-btn-outline" data-connect-btn>เชื่อมต่อ</button>
-          <div class="iepu-conn is-idle" data-conn-status role="status" aria-live="polite">ยังไม่ได้เชื่อมต่อ</div>
+          <details class="iepu-advanced" data-advanced-box<?= !empty($_['initialCredential']) ? ' open' : '' ?>>
+            <summary>ใช้ลิงก์แชร์ (/s/) หรือรหัสงานอื่น (ไม่บังคับ)</summary>
+            <label class="iepu-label" for="iepu-code">เว้นว่าง = ใช้โฟลเดอร์ที่แอดมินเปิดรับอัตโนมัติ</label>
+            <div class="iepu-input-row">
+              <input id="iepu-code"
+                     type="text"
+                     class="iepu-input"
+                     autocomplete="off"
+                     autocapitalize="off"
+                     autocorrect="off"
+                     spellcheck="false"
+                     placeholder="วางลิงก์ /s/... หรือรหัสงานเฉพาะกิจ"
+                     value="<?= $e($_['initialCredential'] ?? '') ?>"
+                     data-code-input>
+              <button type="button" class="iepu-btn iepu-btn-soft" data-paste-btn title="วางจากคลิปบอร์ด">วาง</button>
+            </div>
+          </details>
         </section>
 
         <section class="iepu-card" aria-labelledby="iepu-step2">
@@ -96,7 +99,7 @@ $crew = ['เดียว', 'ปลื้ม', 'เก้า', 'วีโก้'
             <h2 id="iepu-step2">ตั้งค่าลายน้ำ</h2>
           </div>
 
-          <label class="iepu-label" for="iepu-sport">กีฬา / อัลบั้มปลายทาง</label>
+          <label class="iepu-label" for="iepu-sport">สีลายน้ำ / ปลายทาง</label>
           <select id="iepu-sport" class="iepu-select" data-sport-select disabled>
             <option value="">— เชื่อมต่อก่อนเพื่อโหลดรายการ —</option>
           </select>

@@ -58,6 +58,9 @@ AUTH_MESSAGES = {
     "share_password": "ลิงก์แชร์นี้มีรหัสผ่าน โปรแกรมใช้ไม่ได้ ให้แอดมินสร้างลิงก์ที่ไม่มีรหัสผ่าน",
     "share_read_only": "ลิงก์แชร์นี้ดูได้อย่างเดียว ส่งรูปไม่ได้ ให้แอดมินตั้งเป็น \"แก้ไขได้\" หรือ \"อัปโหลดอย่างเดียว\"",
     "share_not_folder": "ลิงก์แชร์นี้ไม่ใช่โฟลเดอร์ ใช้ส่งรูปไม่ได้",
+    "active_closed": "แอดมินยังไม่ได้เปิดรับอัปโหลดโฟลเดอร์ในขณะนี้ (รอแอดมินเปิดรับแล้วกดเชื่อมต่อ)",
+    "active_missing": "โฟลเดอร์ที่แอดมินเลือกถูกลบหรือย้ายแล้ว กรุณาแจ้งแอดมินเลือกโฟลเดอร์ใหม่",
+    "active_changed": "แอดมินเปลี่ยนโฟลเดอร์ปลายทางแล้ว กดปุ่มเชื่อมต่อเพื่ออัปเดตโฟลเดอร์ล่าสุด",
 }
 
 
@@ -127,12 +130,15 @@ class Client:
         resp.raise_for_status()
         return resp.content
 
-    def upload(self, data: bytes, original_name: str, sha256: str, uploader: str, sport: str, position: str) -> UploadResult:
+    def upload(self, data: bytes, original_name: str, sha256: str, uploader: str, sport: str, position: str, target_id: str = "") -> UploadResult:
         import io
+        form = {"sha256": sha256, "uploader": uploader, "sport": sport, "position": position, "originalName": original_name}
+        if target_id:
+            form["targetId"] = target_id
         resp = self._send(
             "POST",
             self.base + "/upload",
-            data={"sha256": sha256, "uploader": uploader, "sport": sport, "position": position, "originalName": original_name},
+            data=form,
             files={"photo": (original_name, io.BytesIO(data), "application/octet-stream")},
         )
         if resp.status_code == 200:

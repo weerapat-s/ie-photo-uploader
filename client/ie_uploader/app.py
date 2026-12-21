@@ -132,6 +132,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
         self._build()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.after(100, self._drain)
+        self.after(250, lambda: self._connect(auto=True))
         threading.Thread(target=lambda: self.events.put(("update", updater.check(__version__))), daemon=True).start()
 
     # ---------- layout ----------
@@ -230,24 +231,24 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
 
         c1 = self._card(left, 1, "เชื่อมต่องาน")
         c1.pack(fill="x", pady=(0, 10))
-        self._field(c1, "ลิงก์งาน หรือ รหัสงาน (ขอจากแอดมิน วางได้เลย)")
+        self._field(c1, "ลิงก์หรือรหัสงาน (เว้นว่าง = ใช้โฟลเดอร์ที่แอดมินเปิดรับอัตโนมัติ)")
         self.code_var = ctk.StringVar(value=self.settings.code)
         self._entry(c1, self.code_var)
         self._field(c1, "ชื่อช่างภาพ (ชื่อโฟลเดอร์ที่รูปจะไปอยู่ เช่น สมชาย ใจดี)")
         self.name_var = ctk.StringVar(value=self.settings.uploader)
         self._entry(c1, self.name_var)
-        self.connect_btn = ctk.CTkButton(c1, text="เชื่อมต่อ", height=36, corner_radius=10, font=self.f_body,
+        self.connect_btn = ctk.CTkButton(c1, text="เชื่อมต่อ / รีเฟรชโฟลเดอร์", height=36, corner_radius=10, font=self.f_body,
                                          fg_color=CARD, hover_color=PINK_PALE, text_color=PINK,
                                          border_width=2, border_color=PINK, command=self._connect)
         self.connect_btn.pack(fill="x", padx=16, pady=(10, 6))
         self.event_label = ctk.CTkLabel(c1, text="", font=self.f_small, corner_radius=10,
                                         wraplength=270, justify="left", anchor="w")
         self.event_label.pack(fill="x", padx=16, pady=(0, 12))
-        self._set_connection("ยังไม่ได้เชื่อมต่อ", "idle")
+        self._set_connection("กำลังตรวจสอบโฟลเดอร์จากแอดมิน…", "busy")
 
         c2 = self._card(left, 2, "ตั้งค่าลายน้ำ")
         c2.pack(fill="x")
-        self._field(c2, "กีฬา")
+        self._field(c2, "สีลายน้ำ / ปลายทาง")
         self.sport_menu = ctk.CTkOptionMenu(c2, values=["—"], command=lambda _: self._refresh_preview(),
                                             height=34, corner_radius=10, font=self.f_body, dropdown_font=self.f_body,
                                             fg_color=SOFT, button_color=PEACH, button_hover_color=PINK_OFF,
@@ -366,18 +367,20 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
             self.stop.set()
         self.destroy()
 
-    def _connect(self):
+    def _connect(self, auto: bool = False):
         if self.running:
             return
-        code = parse_credential(self.code_var.get())
-        if not code or not self.name_var.get().strip():
-            messagebox.showwarning("IE-PHOTO", "ใส่ลิงก์งานหรือรหัสงาน และชื่อช่างภาพก่อน")
-            return
-        bad = explain_bad_link(self.code_var.get())
-        if bad:
-            self._set_connection(bad, "error")
-            return
-        self._set_connection("กำลังเชื่อมต่อ…", "busy")
+        raw = self.code_var.get().strip()
+        if raw:
+            bad = explain_bad_link(raw)
+            if bad:
+                self._set_connection(bad, "error")
+                return
+            code = parse_credential(raw)
+            self._set_connection("กำลังเชื่อมต่อ…", "busy")
+        else:
+            code = "active"
+            self._set_connection("กำลังตรวจสอบโฟลเดอร์ที่แอดมินเปิดรับ…", "busy")
 
         def work():
             try:
@@ -469,12 +472,22 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
         self._set_start_look(ready)
 
     def _start(self):
-        self.settings.save(parse_credential(self.code_var.get()), self.name_var.get(), self._position(), int(self.opacity.get()))
+        if not self.name_var.get().strip():
+            messagebox.showwarning("IE-PHOTO", "กรุณาใส่ชื่อช่างภาพก่อนเริ่มอัปโหลด")
+            return
+        raw_code = self.code_var.get().strip()
+        self.settings.save(parse_credential(raw_code) if raw_code else "", self.name_var.get(), self._position(), int(self.opacity.get()))
         files = list(self.files) or scan(self.folder)
-        state = State(state_path(self.settings.dir, self.settings.code))
-        run = RunSettings(uploader=self.name_var.get().strip(), sport=self.sport_menu.get(),
+        target_id = str((self.config_data or {}).get("targetId") or "")
+        state_key = f"target-{target_id}" if target_id else (self.settings.code or "active")
+        state = State(state_path(self.settings.dir, state_key))
+        sport_name = next(
+            (s["name"] for s in (self.config_data or {}).get("sports", []) if (s.get("label") or s["name"]) == self.sport_menu.get()),
+            self.sport_menu.get(),
+        )
+        run = RunSettings(uploader=self.name_var.get().strip(), sport=sport_name,
                           position=self._position(), opacity=int(self.opacity.get()),
-                          colour=self._colour(), logo=self.logo)
+                          colour=self._colour(), logo=self.logo, target_id=target_id)
         self.stop.clear()
         self.running = True
         self.failed_box.delete("1.0", "end")
@@ -570,7 +583,11 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
                 self.sport_menu.configure(values=names)
                 self.sport_menu.set(names[0])
                 via = "ช่องทางด่วน" if self.client.base.startswith("http://100.") else "อินเทอร์เน็ต"
-                self._set_connection(f"เชื่อมต่อแล้ว · งาน: {self.config_data['label']} · ผ่าน{via}", "ok")
+                if self.config_data.get("mode") == "active":
+                    target_text = f"โฟลเดอร์แอดมิน: {self.config_data.get('targetPath') or self.config_data['label']}"
+                else:
+                    target_text = f"งาน: {self.config_data['label']}"
+                self._set_connection(f"เชื่อมต่อแล้ว · {target_text} · ผ่าน{via}", "ok")
                 self._refresh_preview()
                 self._update_start()
             elif kind == "update":
@@ -604,7 +621,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
                     self.percent_label.configure(text="100%")
                 self.status.configure(text=f"เสร็จ: ส่ง {s.uploaded} · ข้าม (เคยส่งแล้ว) {s.skipped} · ไม่สำเร็จ {len(s.failed)} · {rate:.1f} รูป/วินาที")
                 if s.auth_error:
-                    messagebox.showerror("IE-PHOTO", "ลิงก์หรือรหัสงานไม่ถูกต้องหรือหมดอายุ ขอใหม่จากแอดมิน")
+                    messagebox.showerror("IE-PHOTO", "ไม่สามารถส่งต่อได้ (แอดมินอาจปิดรับหรือเปลี่ยนโฟลเดอร์ปลายทางแล้ว กดปุ่มเชื่อมต่อเพื่ออัปเดต)")
             return
         if ev.kind == "progress":
             frac = ev.done / max(1, ev.total)
