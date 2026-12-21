@@ -434,25 +434,6 @@
   color: var(--iepu-pink);
 }
 
-.iepu-advanced {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--iepu-line);
-}
-
-.iepu-advanced summary {
-  cursor: pointer;
-  color: var(--iepu-muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  user-select: none;
-}
-
-.iepu-advanced[open] summary {
-  margin-bottom: 6px;
-  color: var(--iepu-ink);
-}
-
 .iepu-hint {
   margin: 6px 0 0;
   color: var(--iepu-muted);

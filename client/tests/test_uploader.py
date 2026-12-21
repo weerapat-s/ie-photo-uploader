@@ -136,7 +136,4 @@ def test_share_link_and_bad_link():
     assert up.explain_bad_link("https://nextcloud.ienas.site/s/9H8WTJ2kXnGdb2G") is None     # a folder share goes to the server
     other = up.explain_bad_link("https://example.com/foo")
     assert other and "/s/" in other
-    assert set(up.AUTH_MESSAGES) == {
-        "share_password", "share_read_only", "share_not_folder",
-        "active_closed", "active_missing", "active_changed",
-    }
+    assert set(up.AUTH_MESSAGES) == {"share_password", "share_read_only", "share_not_folder"}

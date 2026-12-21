@@ -28,7 +28,6 @@ class RunSettings:
     opacity: int
     colour: str
     logo: bytes
-    target_id: str = ""
 
 
 @dataclass
@@ -141,10 +140,7 @@ class Pipeline:
                 res = None
                 while not (stop.is_set() or abort.is_set()):
                     try:
-                        if self.s.target_id:
-                            res = self.client.upload(data, path.name, sha, self.s.uploader, self.s.sport, self.s.position, target_id=self.s.target_id)
-                        else:
-                            res = self.client.upload(data, path.name, sha, self.s.uploader, self.s.sport, self.s.position)
+                        res = self.client.upload(data, path.name, sha, self.s.uploader, self.s.sport, self.s.position)
                         break
                     except TransientError as exc:
                         if pauses >= MAX_PAUSES:

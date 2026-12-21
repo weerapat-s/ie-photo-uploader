@@ -19,8 +19,6 @@ return [
         ['name' => 'admin#desktopCodes', 'url' => '/admin/desktop-codes', 'verb' => 'GET'],
         ['name' => 'admin#createDesktopCode', 'url' => '/admin/desktop-codes', 'verb' => 'POST'],
         ['name' => 'admin#revokeDesktopCode', 'url' => '/admin/desktop-codes/{id}/revoke', 'verb' => 'POST'],
-        ['name' => 'admin#activeTarget', 'url' => '/admin/active-target', 'verb' => 'GET'],
-        ['name' => 'admin#saveActiveTarget', 'url' => '/admin/active-target', 'verb' => 'POST'],
         ['name' => 'admin#index', 'url' => '/admin', 'verb' => 'GET'],
         ['name' => 'admin#config', 'url' => '/admin/config', 'verb' => 'GET'],
         ['name' => 'admin#save', 'url' => '/admin/config', 'verb' => 'POST'],
