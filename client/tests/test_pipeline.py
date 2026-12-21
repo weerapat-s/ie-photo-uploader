@@ -226,3 +226,48 @@ def test_broken_pool_fails_remaining_files_and_finishes(tmp_path, logo_bytes):
     assert len(summary.failed) == 3 and summary.uploaded == 0
     assert "หน่วยความจำ" in summary.failed[0][1]
     assert events[-1].kind == "finished"
+
+
+def test_scan_paths_handles_mixed_folders_files_dedup_and_dotfiles(tmp_path):
+    d1 = tmp_path / "card1"
+    d2 = tmp_path / "card2"
+    d1.mkdir()
+    d2.mkdir()
+    p1 = make_jpeg(d1 / "a.jpg")
+    make_jpeg(d1 / "._a.jpg")  # AppleDouble dotfile must be skipped
+    p2 = make_jpeg(d2 / "b.jpg")
+    p3 = make_jpeg(tmp_path / "solo.jpg")
+    found = pl.scan_paths([d1, p1, d2, p3, p3])
+    assert found == [p1, p2, p3]
+
+
+def test_count_seen_reports_already_and_pending(tmp_path):
+    p1 = make_jpeg(tmp_path / "1.jpg", colour=(10, 20, 30))
+    p2 = make_jpeg(tmp_path / "2.jpg", colour=(40, 50, 60))
+    p3 = make_jpeg(tmp_path / "3.jpg", colour=(70, 80, 90))
+    st = State(tmp_path / "state.json")
+    st.mark(pl.sha256_file(p1), "IEPHOTO@KMTIL_0001.jpg")
+    assert pl.count_seen([p1, p2, p3], st) == (1, 2)
+
+
+def test_export_pipeline_watermarks_locally_and_disambiguates_names(tmp_path, logo_bytes):
+    d1 = tmp_path / "a"
+    d2 = tmp_path / "b"
+    out = tmp_path / "out"
+    d1.mkdir()
+    d2.mkdir()
+    f1 = make_jpeg(d1 / "IMG_001.jpg", size=(600, 400), colour=(200, 200, 200))
+    f2 = make_jpeg(d2 / "IMG_001.jpg", size=(600, 400), colour=(150, 150, 150))
+    orig_bytes = f1.read_bytes()
+
+    settings = pl.RunSettings(uploader="", sport="", position="top-left", opacity=100, colour="black", logo=logo_bytes)
+    events = []
+    pipe = pl.ExportPipeline(out, settings, workers=2, pool_factory=ThreadPoolExecutor, on_event=events.append)
+    summary = pipe.run([f1, f2], threading.Event())
+
+    assert summary.uploaded == 2 and summary.failed == [] and summary.output_dir == str(out)
+    assert f1.read_bytes() == orig_bytes  # original untouched
+    exported = sorted(p.name for p in out.iterdir())
+    assert exported == ["IMG_001.jpg", "IMG_001_2.jpg"]
+    assert any(e.kind == "progress" and e.uploaded == 2 for e in events)
+    assert events[-1].kind == "finished"

@@ -1,6 +1,6 @@
 [project]
 name = "ie-uploader"
-version = "0.1.9"
+version = "0.2.0"
 requires-python = ">=3.11"
 dependencies = [
   "Pillow>=10.4",
@@ -19,3 +19,6 @@ pythonpath = ["."]
 
 [tool.setuptools]
 packages = ["ie_uploader"]
+
+[tool.setuptools.package-data]
+ie_uploader = ["assets/*.png"]

@@ -1,2 +1,2 @@
 """IE-PHOTO Uploader: watermark on the photographer's machine, upload to IE-PHOTO."""
-__version__ = "0.1.9"
+__version__ = "0.2.0"
